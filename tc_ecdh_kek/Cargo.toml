@@ -1,0 +1,34 @@
+[package]
+name = "tc_ecdh_kek"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The RFC 5753 ECDH KEK derivation for CMS, and agreement with it, after Bouncy Castle's ECDHKekGenerator and ECDHWithKdfBasicAgreement."
+readme = "README.md"
+documentation = "https://docs.rs/tc_ecdh_kek"
+keywords = ["ecdh", "kdf", "cms", "rfc5753", "key-agreement"]
+categories = ["cryptography"]
+include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+tc_agreement = "0.1.0"
+tc_asn1 = "0.3.0"
+tc_asn1_cms = "0.1.0"
+tc_asn1_x509 = "0.3.0"
+tc_digest = "0.1.0"
+# Kdf2 copies the secret at init and wipes it on drop or the next init.
+tc_kdf = { version = "0.1.0", path = "../tc_kdf" }
+tc_zeroize = { version = "0.1.0", features = ["alloc"] }
+
+[dev-dependencies]
+rand = "0.10.3"
+tc_asym_cipher = "0.2.0"
+tc_bigint = { version = "0.1.0", features = ["alloc"] }
+tc_ec_agreement = "0.1.0"
+tc_ec_core = "0.1.0"
+tc_ec_key = "0.1.0"
+tc_f2m_curve = "0.1.0"
+tc_fp_curve = "0.1.0"
+tc_sha = "0.1.1"

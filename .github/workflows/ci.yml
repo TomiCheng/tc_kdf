@@ -103,7 +103,7 @@ jobs:
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo doc --locked --no-deps
       - run: cargo doc --locked --no-deps --all-features
-      - run: cargo package --locked -p tc_kdf -p tc_pbe -p tc_pwhash
+      - run: cargo package --locked -p tc_kdf -p tc_pbe -p tc_pwhash -p tc_ecdh_kek
         env:
           # Keep unpacked package manifests outside rust-cache's build tree.
           CARGO_TARGET_DIR: ${{ runner.temp }}/package
@@ -120,8 +120,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --locked --target wasm32-unknown-unknown
       - run: cargo check --locked --target wasm32-unknown-unknown --all-features
-      - run: cargo check --locked --target aarch64-unknown-none
-      - run: cargo check --locked --target aarch64-unknown-none --all-features
+      # tc_ecdh_kek needs std through tc_asn1; every other crate builds without it.
+      - run: cargo check --locked --target aarch64-unknown-none --workspace --exclude tc_ecdh_kek
+      - run: cargo check --locked --target aarch64-unknown-none --workspace --exclude tc_ecdh_kek --all-features
       - name: Check dependency sets
         run: |
           check() {
@@ -146,4 +147,9 @@ jobs:
             esac
             check "$pwhash" -p tc_pwhash --target "$target"
             check "$pwhash" -p tc_pwhash --target "$target" --all-features
+            if [ "$target" != aarch64-unknown-none ]; then
+              ecdh='tc_agreement tc_asn1 tc_asn1_cms tc_asn1_x500 tc_asn1_x509 tc_block_cipher tc_digest tc_ecdh_kek tc_kdf tc_macs tc_zeroize'
+              check "$ecdh" -p tc_ecdh_kek --target "$target"
+              check "$ecdh" -p tc_ecdh_kek --target "$target" --all-features
+            fi
           done

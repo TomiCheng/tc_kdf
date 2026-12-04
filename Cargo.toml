@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["tc_kdf", "tc_pbe", "tc_pwhash"]
+members = ["tc_kdf", "tc_pbe", "tc_pwhash", "tc_ecdh_kek"]
 
 [workspace.package]
 edition = "2024"
