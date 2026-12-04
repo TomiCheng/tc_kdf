@@ -24,9 +24,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   types and features are flat one-line bullets (`` `Item` — what it does. ``).
 
 The crate list and workspace-wide checks live in the root
-[README.md](README.md); read it rather than restating it here. Every crate is
-`no_std`. `tc_kdf`, `tc_pbe` and `tc_pwhash` always use `alloc`, for the
-copies of the secret they keep and, in `tc_pwhash`, the working memory.
+[README.md](README.md); read it rather than restating it here. `tc_kdf`,
+`tc_pbe` and `tc_pwhash` are `no_std` and always use `alloc`, for the copies of
+the secret they keep and, in `tc_pwhash`, the working memory. `tc_ecdh_kek`
+needs `std`, through `tc_asn1`; a crate need not be `no_std`.
 
 This repository holds key derivation after Bouncy Castle: `IDerivationFunction`
 for secrets with enough entropy, and `PbeParametersGenerator` for passwords,
@@ -64,13 +65,22 @@ bcrypt read memory or S-boxes at indices that depend on the password; that is
 how they are memory-hard or how Blowfish works, so it is disclosed as variable
 time (cache timing) rather than avoided.
 
-`tc_kdf`, `tc_pbe` and `tc_pwhash` each have a `tests/documentation.rs` that
-requires the declarations it lists to say "constant time" or "variable time",
-exactly one, matched without case and across wrapped lines; `tc_pwhash`
-checks every function, private helpers included, since they sit on the
-password's path. Trait declarations, which end in `;`, are exempt. Keep the
-timing contract of each item stated in its doc comment, and extend the list
-when adding declarations.
+`tc_ecdh_kek` holds the RFC 5753 key-encryption key derivation for ECDH in
+CMS: `EcdhKek`, after `ECDHKekGenerator`, is `tc_kdf`'s KDF2 over the shared
+secret with the DER `ECC-CMS-SharedInfo` as its shared info, and `RawUkmKek`
+the non-conformant variant some senders used, for reading only.
+`AgreementWithKdf` runs a `tc_agreement` agreement and the derivation in one
+step. Its parameters follow the `…Ref` and `…Owned` pattern; the caller gives
+the KEK length, since the table from wrap algorithm to key size belongs to a
+factory layer.
+
+`tc_kdf`, `tc_pbe`, `tc_pwhash` and `tc_ecdh_kek` each have a
+`tests/documentation.rs` that requires the declarations it lists to say
+"constant time" or "variable time", exactly one, matched without case and
+across wrapped lines; `tc_pwhash` checks every function, private helpers
+included, since they sit on the password's path. Trait declarations, which end
+in `;`, are exempt. Keep the timing contract of each item stated in its doc
+comment, and extend the list when adding declarations.
 
 `unsafe` code is forbidden at every crate root.
 
