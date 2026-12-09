@@ -27,7 +27,7 @@ The crate list and workspace-wide checks live in the root
 [README.md](README.md); read it rather than restating it here. `tc_kdf`,
 `tc_pbe` and `tc_pwhash` are `no_std` and always use `alloc`, for the copies of
 the secret they keep and, in `tc_pwhash`, the working memory. `tc_ecdh_kek`
-needs `std`, through `tc_asn1`; a crate need not be `no_std`.
+and `tc_dh_kek` need `std`, through `tc_asn1`; a crate need not be `no_std`.
 
 This repository holds key derivation after Bouncy Castle: `IDerivationFunction`
 for secrets with enough entropy, and `PbeParametersGenerator` for passwords,
@@ -74,7 +74,15 @@ step. Its parameters follow the `…Ref` and `…Owned` pattern; the caller give
 the KEK length, since the table from wrap algorithm to key size belongs to a
 factory layer.
 
-`tc_kdf`, `tc_pbe`, `tc_pwhash` and `tc_ecdh_kek` each have a
+`tc_dh_kek` holds the RFC 2631 (X9.42) key-encryption key derivation for
+Diffie-Hellman in CMS: `DhKek`, after `DHKekGenerator`, hashes ZZ with the DER
+`OtherInfo` of each block, whose counter changes, so it is not one of
+`tc_kdf`'s functions. Its parameters follow the `…Ref` and `…Owned` pattern.
+Beyond Bouncy Castle, `init` refuses an empty ZZ and a partyAInfo that is not
+512 bits, as RFC 2631 requires, and `generate_bytes` returns an error for a
+digest whose size is zero or changes, such as `NullDigest`.
+
+`tc_kdf`, `tc_pbe`, `tc_pwhash`, `tc_ecdh_kek` and `tc_dh_kek` each have a
 `tests/documentation.rs` that requires the declarations it lists to say
 "constant time" or "variable time", exactly one, matched without case and
 across wrapped lines; `tc_pwhash` checks every function, private helpers

@@ -103,7 +103,7 @@ jobs:
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo doc --locked --no-deps
       - run: cargo doc --locked --no-deps --all-features
-      - run: cargo package --locked -p tc_kdf -p tc_pbe -p tc_pwhash -p tc_ecdh_kek
+      - run: cargo package --locked -p tc_kdf -p tc_pbe -p tc_pwhash -p tc_ecdh_kek -p tc_dh_kek
         env:
           # Keep unpacked package manifests outside rust-cache's build tree.
           CARGO_TARGET_DIR: ${{ runner.temp }}/package
@@ -120,9 +120,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --locked --target wasm32-unknown-unknown
       - run: cargo check --locked --target wasm32-unknown-unknown --all-features
-      # tc_ecdh_kek needs std through tc_asn1; every other crate builds without it.
-      - run: cargo check --locked --target aarch64-unknown-none --workspace --exclude tc_ecdh_kek
-      - run: cargo check --locked --target aarch64-unknown-none --workspace --exclude tc_ecdh_kek --all-features
+      # tc_ecdh_kek and tc_dh_kek need std through tc_asn1; every other crate builds without it.
+      - run: cargo check --locked --target aarch64-unknown-none --workspace --exclude tc_ecdh_kek --exclude tc_dh_kek
+      - run: cargo check --locked --target aarch64-unknown-none --workspace --exclude tc_ecdh_kek --exclude tc_dh_kek --all-features
       - name: Check dependency sets
         run: |
           check() {
@@ -151,5 +151,8 @@ jobs:
               ecdh='tc_agreement tc_asn1 tc_asn1_cms tc_asn1_x500 tc_asn1_x509 tc_block_cipher tc_digest tc_ecdh_kek tc_kdf tc_macs tc_zeroize'
               check "$ecdh" -p tc_ecdh_kek --target "$target"
               check "$ecdh" -p tc_ecdh_kek --target "$target" --all-features
+              dh='tc_asn1 tc_asn1_x9 tc_block_cipher tc_dh_kek tc_digest tc_kdf tc_macs tc_zeroize'
+              check "$dh" -p tc_dh_kek --target "$target"
+              check "$dh" -p tc_dh_kek --target "$target" --all-features
             fi
           done
