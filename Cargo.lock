@@ -106,6 +106,9 @@ name = "tc_asn1"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f80d441ed3ca2cd972a5d80d3e2f62880060da60af29f0314c8129f801ca2f4b"
+dependencies = [
+ "tc_zeroize",
+]
 
 [[package]]
 name = "tc_asn1_cms"
@@ -135,6 +138,16 @@ checksum = "99dd4ab5bd8f318dfc1b2512de4cf5c9d4f928fdbc5f084638aaad02150abc2c"
 dependencies = [
  "tc_asn1",
  "tc_asn1_x500",
+]
+
+[[package]]
+name = "tc_asn1_x9"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "571b997b54c51d727cf151d1b59dbce19b70f16d4cec0917649441d6d0bcf963"
+dependencies = [
+ "tc_asn1",
+ "tc_zeroize",
 ]
 
 [[package]]
@@ -201,6 +214,18 @@ name = "tc_constant_time"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bcfe3e4732defe64408b706121575a0fdbd7011a3647566cd0a353daf64c165"
+
+[[package]]
+name = "tc_dh_kek"
+version = "0.1.0"
+dependencies = [
+ "tc_asn1",
+ "tc_asn1_x9",
+ "tc_digest",
+ "tc_kdf",
+ "tc_sha",
+ "tc_zeroize",
+]
 
 [[package]]
 name = "tc_digest"
